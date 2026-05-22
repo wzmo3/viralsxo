@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>all viral video</title>
+<style>
+.video-frame {
+  position: relative;
+  width: 100%;
+  padding-bottom: 56.25%;     /* 16:9 aspect ratio লক করা */
+  background: #000;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(255,65,108,0.2);
+  flex-shrink: 0;             /* ← এটা যোগ করো */
+}
+
+.video-frame img.main-img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;          /* ← cover রাখো যাতে ফ্রেম ভর্তি থাকে */
+}
+  #imageLink { width: 100%; display: block; }
+  .video-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 10px; padding: 10px; width: 100%; max-width: 100%; margin: 0 auto;
+  }
+  @media (max-width: 768px) {
+    .video-grid { grid-template-columns: 1fr; gap: 8px; padding: 8px; }
+  }
+  .video-container {
+    display: flex; flex-direction: column; width: 100%; max-width: 100%; overflow: hidden;
+  }
+  .video-frame {
+    position: relative; width: 100%; background: #000;
+    overflow: hidden; box-shadow: 0 2px 8px rgba(255,65,108,0.2);
+  }
+  .video-frame img.main-img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+  .play-button {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 80px; height: 80px; background: rgba(0,0,0,0.65); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 30px rgba(0,0,0,0.8); pointer-events: auto; cursor: pointer; z-index: 10;
+  }
+  @media (min-width: 500px) { .play-button { width: 90px; height: 90px; } }
+  .play-button::after {
+    content: ''; width: 0; height: 0; border-left: 28px solid white;
+    border-top: 18px transparent solid; border-bottom: 18px transparent solid; margin-left: 8px;
+  }
+  .loading-overlay {
+    position: absolute; inset: 0; background: rgba(0,0,0,0.4);
+    display: none; align-items: center; justify-content: center;
+    z-index: 20; border-radius: 10px;
+  }
+  .spinner {
+    width: 100px; height: 100px;
+    border: 10px solid rgba(255,255,255,0.25);
+    border-top: 10px solid #ff416c;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+  @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+  .bottom-overlay {
+    position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.7);
+    padding: 6px 8px; color: white; display: flex; align-items: center;
+    justify-content: space-between; font-size: 11px; z-index: 5;
+  }
+  .left-section { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; }
+  .time { font-weight: bold; flex-shrink: 0; }
+  .progress-container {
+    flex: 1; height: 5px; background: rgba(255,255,255,0.3); border-radius: 3px;
+    overflow: hidden; position: relative;
+  }
+  .progress-filled { height: 100%; background: white; position: relative; overflow: visible; }
+  .progress-handle {
+    position: absolute; right: -12px; top: 50%; transform: translateY(-50%);
+    width: 24px; height: 24px; background: white; border-radius: 50%;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.7);
+  }
+  .right-controls { display: flex; align-items: center; gap: 6px; flex-shrink: 0; min-width: 0; }
+  .right-controls svg { width: 18px; height: 18px; fill: currentColor; }
+  .sound-icon { color: white !important; }
+  .download-icon { color: #0f9 !important; }
+  .views-text { font-size: 11px; white-space: nowrap; }
+  .video-title {
+    color: #fff; font-size: 14px; font-weight: bold; padding: 8px 10px;
+    text-align: center; background: rgba(0,0,0,0.7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .back-popup {display:none;position:fixed;top:0;left:0;width:100%;height:100%;
+    background:rgba(0,0,0,0.95);z-index:9999;justify-content:center;align-items:center}
+  .back-popup.show {display:flex}
+  .popup-content {background:linear-gradient(135deg,#111,#1a1a1a);
+    border:2px solid #ff416c;border-radius:15px;padding:25px;max-width:90%;width:350px;
+    text-align:center;position:relative;box-shadow:0 20px 60px rgba(255,65,108,0.4)}
+  .popup-close {position:absolute;top:12px;right:15px;background:linear-gradient(45deg,#ff416c,#ff4b2b);
+    color:white;border:none;width:38px;height:38px;border-radius:50%;font-size:22px;
+    font-weight:bold;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .popup-title {color:#ff416c;font-size:19px;margin-bottom:12px;text-shadow: 0 0 15px #ff416c}
+  .popup-text {color:#fff;font-size:15px;line-height:1.5}
+
+  .lock-overlay-full {
+    position: absolute; inset: 0; background: rgba(0,0,0,0.4); z-index: 30;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    color: white; text-align: center; padding: 20px;
+  }
+  .lock-icon { font-size: 90px; margin-bottom: 10px; }
+  .counter-text {
+    font-size: 24px; margin: 15px 0; font-weight: bold;
+    text-shadow: 0 0 10px #ff416c; max-width: 90%;
+  }
+  .unlock-btn {
+    background: linear-gradient(45deg, #ff416c, #ff4b2b); color: white; border: none;
+    padding: 16px 60px; font-size: 22px; border-radius: 50px; cursor: pointer;
+    box-shadow: 0 10px 35px rgba(255,65,108,0.5); transition: all 0.3s;
+  }
+  .unlock-btn:hover { transform: scale(1.08); }
+</style>
+</head>
+<body>
+<a id="imageLink">
+  <div class="video-grid" id="videoGrid"></div>
+</a>
+<div class="back-popup" id="backPopup">
+  <div class="popup-content">
+    <button class="popup-close" id="popupClose">×</button>
+    <div class="popup-title">চলে যাবেন না</div>
+    <div class="popup-text">
+      এখানে আরো <strong>অনেক ভাইরাল ভিডিও রয়েছে</strong> সব ভাইরাল ভিডিও দেখে যান<br>
+      <span style="color:#ff416c">চলে গেলে মিস করবে ভাইরাল ভিডিও গুলো</span>
+    </div>
+  </div>
+</div>
+
+<script>
+const sameTabLinks = [
+"https://doubtfulimpatient.com/zqbbhnb8ji?key=990c8ae076e7cc0d6793d960e1a0a085",
+"https://omg10.com/4/8904982",
+"https://doubtfulimpatient.com/rx0x1rqz?key=e222934a3ad036fa8231c03bfe9bc8ad",
+"https://omg10.com/4/8603644",
+"https://doubtfulimpatient.com/zqbbhnb8ji?key=990c8ae076e7cc0d6793d960e1a0a085",
+"https://omg10.com/4/8904982",
+"https://doubtfulimpatient.com/rx0x1rqz?key=e222934a3ad036fa8231c03bfe9bc8ad",
+"https://omg10.com/4/8603644",
+"https://doubtfulimpatient.com/zqbbhnb8ji?key=990c8ae076e7cc0d6793d960e1a0a085",
+"https://omg10.com/4/8904982",
+"https://doubtfulimpatient.com/rx0x1rqz?key=e222934a3ad036fa8231c03bfe9bc8ad"
+];
+let currentIndex = parseInt(localStorage.getItem("serialIndex") || "0");
+
+function getNextSerialLink() {
+  const link = sameTabLinks[currentIndex];
+  currentIndex = (currentIndex + 1) % sameTabLinks.length;
+  localStorage.setItem("serialIndex", currentIndex);
+  return link;
+}
+
+const finalUnlockLink = "https://doubtfulimpatient.com/zqbbhnb8ji?key=990c8ae076e7cc0d6793d960e1a0a085";
+const sameTabFinalLink = "https://omg10.com/4/8904982";
+
+const images = [
+  "https://vairalink.com/wp-content/uploads/2026/01/21.jpg",
+  "https://vairalink.com/wp-content/uploads/2026/01/14.jpg",
+  "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjO8z9FjUKr409ydLxKvQZg-GFMcuM5ZiE4IZygnFTSzvOfw0B3wSZPAYgRQ737GPaUsmFVKU0K5Qm15S2_AHmmf8_i9TCGZWZxRBWVjJ-n_BeaA7muF6dqGK3KoQ7sJ9llZVxI1z-sHkaOq989YhErifuugbKurDajGA-GH1oNvuj3yzGMbSvayhN83LA/s560/ezgif-4320efbc0598e6.gif",
+  "https://blogger.googleusercontent.com/img/a/AVvXsEgIVSTdjcJQbv7pmlanBRfUMgvefblQPp1tzxzOcrHt51AthlmX_4zfjUqIP-i7Qx9CNHmPWYU8ezcc_cocjlbh3OTpiAAGcjeT-VaGl76Cqf0CK1im46hXmT9FC1HPbOD1drbIFBz_ppm_6Lc2W_MO14LqVYgNOn6xjofybBVc91iuNQdHdhW_VQBeXCo",
+  "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhmqYwjW1Z9JU09zds_jyR5vLqjHSW4Eke0ZbwUELRRLlb2cEWtFIOQYD6iAPdISIRQ30hLmk6ey5wLAqIpmzPYEDeLgIQeEL5S_VOc59VW1HQVbdP7fqlA6QIm__fUc_Fx4Qcala2jcjjJMBX6fAjrzJ5vQ2J8nG6nqHGiejCQRgh9I4JpdonbpjQ6OQg/s333/77c24307fd4a4e9ea55800e62e640d94.gif",
+  "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhfuAmqlCIKaPpMUWWLxKdCGEAxnuLNjvcDDUevD6U4T42I-Q7bqYlHYJyshpLhedd_v8-Nl3cYoFNLStdMpSJVbBvtoh_qyiYYKGBLCNbIDC6fjKnw0fiCgycTDaoUfLzFQbLhma1f1AApuuZiEibkqXsKd93SV0DdpH_sn5vLVN23i5tvMvv6nCYxSq8/s640/5cb1a69d6dc048dc8b446523fe78535d.gif",
+  "https://blogger.googleusercontent.com/img/a/AVvXsEjmZyUWplKrkvg770fvkSKfXt4GYM6onm8RSdWl-635I9mvBAf8MY16TZsxcu4hH8h425fi4-_yCXy_3BFhcXSy2PXh41MzmeTZzU_jcnHpnze2X_xgzTFsdUZ_aFxJSEa32aRwLd9xY72TIR9cLKlG7mgemwDgUDdncDMDTXbMK-VFyVYn5SIZ0QnyEvg",
+  "https://vairalink.com/wp-content/uploads/2026/01/11.jpg",
+  "https://vairalink.com/wp-content/uploads/2026/01/14.jpg",
+  "https://vairalink.com/wp-content/uploads/2025/12/08-2.jpg",
+  "https://cdn.asianporngif.com/95228/julianna-vega-giving-head-while-mia-khalifa-looks-on-thumbnail-anim.webp",
+  "https://cdn.asianporngif.com/31793/hotasianfuck001-thumbnail-anim.webp",
+  "https://cdn.asianporngif.com/27459/sexysmokingmilf001-thumbnail-anim.webp",
+  "https://cdn.asianporngif.com/99715/sexhubz-com-thumbnail-anim.webp",
+  "https://gifsex.blog/uploads/posts/2022-11/1667732161_indian_sex_gifs___wklc6nzk41j3.gif",
+  "https://gifsex.blog/uploads/posts/2022-11/1667732125_indian_sex_gifs___pj6l9sc28zll.gif",
+  "https://imagex1.sx.cdn.live/images/pinporn/2014/05/03/5849221.webp?width=300",
+  "https://imagex1.sx.cdn.live/images/pinporn/2014/05/03/5849295.webp?width=620",
+  "https://imagex1.sx.cdn.live/images/pinporn/2019/09/28/21887627.webp?width=620",
+  "https://vairalink.com/wp-content/uploads/2025/12/35.jpg",
+  "https://www.banglachotikahinii.com/videos/contents/videos_screenshots/1000/1224/390x218/1.jpg",
+  "https://vairalink.com/wp-content/uploads/2025/12/08.jpg",
+  "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhNa_0ZixW_O5JXuhX8R5oPYcNnQT_CPI9vcQvtbXVt0x0reo5VuqvyS1gcvyt7u1y2FnZCnbEzYUGKCyl3bHapgydLW4G-V9TtYWdJTJESUhyBpR8FWrmZyaFsCayymX1XLmuCP81u4ODpaGwMkCnkGXL4q-ejkD6xcs9PR9rusb9fNNjMX8OV1x5XNFg/s320/f642a977b574414ca6e5d886101a8f52.gif",
+  "https://vairalink.com/wp-content/uploads/2025/12/02-8.jpg",
+  "https://vairalink.com/wp-content/uploads/2025/12/32.jpg",
+  "https://vairalink.com/wp-content/uploads/2025/12/02-1.jpg",
+  "https://vairalink.com/wp-content/uploads/2025/12/05.jpg",
+  "https://vairalink.com/wp-content/uploads/2025/12/04.jpg",
+  "https://vairalink.com/wp-content/uploads/2025/11/01-17.jpg",
+  "https://vairalink.com/wp-content/uploads/2025/11/02-15-400x225.jpg",
+  "https://vairalink.com/wp-content/uploads/2025/12/03-10.jpg",
+  "https://www.banglachotikahinii.com/videos/contents/videos_screenshots/0/374/390x218/1.jpg",
+  "https://www.banglachotikahinii.com/videos/contents/videos_screenshots/0/912/390x218/1.jpg",
+  "https://www.banglachotikahinii.com/videos/contents/videos_screenshots/1000/1263/390x218/1.jpg",
+  "https://www.banglachotikahinii.com/videos/contents/videos_screenshots/1000/1251/390x218/1.jpg",
+  "https://www.banglachotikahinii.com/videos/contents/videos_screenshots/1000/1243/390x218/1.jpg",
+  "https://www.banglachotikahinii.com/videos/contents/videos_screenshots/1000/1215/390x218/1.jpg",
+  "https://www.banglachotikahinii.com/videos/contents/videos_screenshots/1000/1199/390x218/1.jpg",
+  "https://www.banglachotikahinii.com/videos/contents/videos_screenshots/1000/1194/390x218/1.jpg",
+  "https://www.banglachotikahinii.com/videos/contents/videos_screenshots/1000/1188/390x218/1.jpg",
+  "https://www.banglachotikahinii.com/videos/contents/videos_screenshots/1000/1185/390x218/1.jpg",
+  "https://www.porn2gifs.com/wp-content/uploads/2024/04/Desi-Boobs-Squeezing-On-bed-GIF.gif",
+  "https://www.porn2gifs.com/wp-content/uploads/2023/04/Desi-Indian-sexy-gifs-Kissing-and-hugging-from-back.webp",
+  "https://myteenwebcam.com/fapp/gifs/c4d180b0d8a5cf9810a1ee8730a7ec1f.gif",
+  "https://myteenwebcam.com/fapp/gifs/4877034334c76b113fc1130212112d40.gif",
+  "https://www.banglachotikahinii.com/videos/contents/videos_screenshots/1000/1174/390x218/1.jpg",
+  "https://www.banglachotikahinii.com/videos/contents/videos_screenshots/1000/1172/390x218/1.jpg",
+  "https://www.banglachotikahinii.com/videos/contents/videos_screenshots/1000/1162/390x218/1.jpg",
+  "https://www.banglachotikahinii.com/videos/contents/videos_screenshots/1000/1156/390x218/1.jpg",
+  "https://www.banglachotikahinii.com/videos/contents/videos_screenshots/1000/1146/390x218/1.jpg",
+  "https://www.banglachotikahinii.com/videos/contents/videos_screenshots/1000/1143/390x218/1.jpg",
+  "https://www.banglachotikahinii.com/videos/contents/videos_screenshots/1000/1126/390x218/1.jpg",
+  "https://www.banglachotikahinii.com/videos/contents/videos_screenshots/1000/1122/390x218/1.jpg",
+  "https://www.banglachotikahinii.com/videos/contents/videos_screenshots/1000/1112/390x218/1.jpg",
+  "https://www.banglachotikahinii.com/videos/contents/videos_screenshots/1000/1105/390x218/1.jpg",
+  "https://vairalink.com/wp-content/uploads/2025/12/35.jpg"
+];
+const titles = [
+  "গালফেন্ডকে চুদে ভুদা বেথা করে দিলাম সেই কচি মাল চুদে সেই মজা পাইলাম👆 ",
+  "মামাতো বোনকে বাসায় একা মেয়ে ইচ্ছা মত চুদলো👆",
+  "ছোট ভাই বড় বোনকে চুদে দিলো চুদে বড় বনের মাল👆",
+  "পাশের বারির ভাবি কে চুদে ভুদার রস বের করে দিলাম👆",
+  "পাসের বারির সেক্সি আন্টিকে চুদে ফাটিয়ে দিলাম সেই👆",
+  "পাসের এলাকার একটা মেয়েকে জঙ্গলে এনে জোর👆",
+  "গালফেন্ডকে বেরাতে নিয়ে এসে চুদে দিলো সেই সেক্সি👆",
+  "পাশের বারির ভাবিকে বাসাই গিয়ে চুদলাম সেক্সি মাল অস্থির চুদাচুদি ভিডিও👆",
+  "আপন চাচাতো বোনকে একা পেয়ে চুদলো👆",
+  "মা সেলের ভাইরাল ভিডিও চুদে ফাটিয়ে দিলো👆",
+  "পাসের বারির আন্টিকে টাকার লোভ দেখিয়ে চুদলাম সেক্সি মাল অস্থির চুদাচুদি👆",
+  "মামার বাসাই বেরাতে গিয়ে মামিকে চুদলাম👆",
+  "পাসের বারির অ্যান্টিকে খেয়ে দিলো👆",
+  "পাসের বারির চাচিকে ঘরে ধুকে চুদে দিলাম👆",
+  "সেক্সি গালফেন্ডকে চুদে ভুদার রস বের করে দিলাম👆",
+  "সেক্সি ভাবিকে চুদে ভুদার রস বের করে দিলাম👆",
+  "পাশের বারির ভাবি কে চুদে ভুদার রস বের করে দিলাম👆",
+  "পাসের এলাকার এক অ্যান্টিকে চুদে মাল আউট করে দিলাম👆",
+  "খালার বাসাই বেরাতে গিয়ে খালাতো বোনকে চুদে দিলাম👆",
+  "খালাতো বোনকে জর করে চুদলাম👆",
+  "যেমনি সুন্দরি তেমনি সেক্সি বাংলা চুদাচুদির ভিডিও👆",
+  "গালফেন্ডকে রুমে নিয়ে এসে চুদে মাল আউট করে দিলাম👆",
+  "বাবা মেয়ের সেই ভাইরাল সেক্স ভিডিও👆",
+  "বড় ভায়ের বউকে ঘরে ধুকে চুদে দিলাম👆",
+  "কলকাতার বড় গাধা মেয়ের সেক্স বাথরুমে প্রেমিক দম্পতির সাথে সেক্স ক্লিপ👆",
+  "প্রতিবেশীর স্ত্রীর যোনিপথে পুরুষাঙ্গ দিয়ে চোদাচুদি বাংলা সেক্স ভিডিও👆",
+  "বাংলা হট সালি জিজার সাথে চুল টানা ব্লোজব সেক্স উপভোগ করছে👆",
+  "ঢাকাই মেয়ের ঠোঁটে চুমু আর ভাইয়ের সাথে অজাচার চোদা চুদি পর্ণ ভিডিও👆",
+  "হোটেল রুমে বাঙালি সুন্দরী মেয়ের সেক্স স্ক্যান্ডাল👆",
+  "দেশি হর্নি মেয়েকে দাঁড়িয়ে কুকুরের মত চুদলাম👆",
+  "সেক্সি বাংলাদেশি গ্রামের স্ত্রী স্বামীর সাথে চোদাচুদি করছে👆",
+  "সুন্দর ভাবীর হার্ড চোদাচুদির এমএমএস জোরে জোরে কান্নার সাথে👆 ",
+  "সুন্দরী সেক্সি স্লিম মেয়ের সাথে প্রেমিকের কঠিন চোদাচুদি👆",
+  "অপেশাদার ১৮ বছর বয়সী বাংলাদেশি মেয়ে সেক্স উপভোগ করছে👆",
+  "পাসের বারির আন্টিকে বাসাই গিয়ে চুদে ফাটিয়ে দিলাম👆 ",
+  "গালফেন্ডকে আলাপ করে চুদার মজাই আলাদা👆",
+  "পাসের বারির খালাকে বাথ রুমে নিয়ে গিয়ে চুদলাম👆 ",
+  "আপন মামিকে টাকা দিয়ে চুদলাম👆",
+  "ভাই কাজে গেসে ভাবি ঘরে দেকে নিয়ে গেলো 👆",
+  "দেশী ভাইরাল ইনস্টাগ্রাম দম্পতির বাড়িতে চুদাচুদি করার সেক্স ক্লিপ👆"
+];
+
+function rand(a) { return a[Math.floor(Math.random()*a.length)]; }
+function randomTime() {
+  const m = Math.floor(Math.random() * 15).toString().padStart(2,'0');
+  const s = Math.floor(Math.random() * 60).toString().padStart(2,'0');
+  return `00:${m}:${s}`;
+}
+function randomViews() {
+  const views = ['4.6K', '12K', '89K', '234K', '1.2M', '567K'];
+  return rand(views) + ' views';
+}
+function randomProgress() {
+  return Math.floor(Math.random() * 70) + 10;
+}
+
+const grid = document.getElementById('videoGrid');
+
+function addVideoFrame() {
+  const container = document.createElement('div');
+  container.className = 'video-container';
+  const frame = document.createElement('div');
+  frame.className = 'video-frame';
+  const mainImg = document.createElement('img');
+  mainImg.className = 'main-img';
+  mainImg.src = rand(images);
+  frame.appendChild(mainImg);
+  const play = document.createElement('div');
+  play.className = 'play-button';
+  frame.appendChild(play);
+  const loading = document.createElement('div');
+  loading.className = 'loading-overlay';
+  loading.innerHTML = '<div class="spinner"></div>';
+  frame.appendChild(loading);
+  const overlay = document.createElement('div');
+  overlay.className = 'bottom-overlay';
+  const progressPercent = randomProgress();
+  overlay.innerHTML = `
+    <div class="left-section">
+      <div class="time">${randomTime()}</div>
+      <div class="progress-container">
+        <div class="progress-filled" style="width:${progressPercent}%">
+          <div class="progress-handle"></div>
+        </div>
+      </div>
+    </div>
+    <div class="right-controls">
+      <svg class="sound-icon" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
+      <svg class="download-icon" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+      <span class="views-text">${randomViews()}</span>
+    </div>
+  `;
+  frame.appendChild(overlay);
+  container.appendChild(frame);
+  const titleDiv = document.createElement('div');
+  titleDiv.className = 'video-title';
+  titleDiv.textContent = rand(titles);
+  container.appendChild(titleDiv);
+  grid.appendChild(container);
+
+  play.onclick = function(e) {
+    e.stopPropagation();
+    loading.style.display = 'flex';
+    setTimeout(() => {
+      openLockPage(mainImg.src, titleDiv.textContent);
+      triggerLinks();
+    }, 800);
+  };
+}
+
+for(let i = 0; i < images.length; i++) addVideoFrame();
+
+let loadingInfinite = false;
+window.addEventListener('scroll', () => {
+  if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 500 && !loadingInfinite) {
+    loadingInfinite = true;
+    setTimeout(() => {
+      for(let i = 0; i < 6; i++) addVideoFrame();
+      loadingInfinite = false;
+    }, 600);
+  }
+});
+
+function openLockPage(thumbSrc, titleText) {
+  sessionStorage.setItem("remainingClicks", "10");
+  const lockUrl = window.location.href.split('?')[0] + "?thumb=" + encodeURIComponent(thumbSrc) + "&title=" + encodeURIComponent(titleText);
+  window.open(lockUrl, '_blank');
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const urlParams = new URLSearchParams(window.location.search);
+  const thumb = urlParams.get('thumb');
+  const title = urlParams.get('title') ? decodeURIComponent(urlParams.get('title')) : "ভাইরাল ভিডিও";
+
+if (thumb) {
+  const thumbUrl = decodeURIComponent(thumb);
+  const title = urlParams.get('title') ? decodeURIComponent(urlParams.get('title')) : "ভাইরাল ভিডিও";
+  let remaining = parseInt(sessionStorage.getItem("remainingClicks") || "10");
+
+  document.body.innerHTML = `
+    <div style="width:100vw; height:100vh; margin:0; padding:0; background:#000; display:flex; flex-direction:column; overflow:hidden;">
+      <div style="flex:1; position:relative; max-height:85vh;">
+        <img class="main-img" src="${thumbUrl}" alt="Preview" 
+             style="width:100%; height:100%; object-fit:cover; 
+                    image-rendering: crisp-edges; 
+                    image-rendering: -webkit-optimize-contrast; 
+                    image-rendering: pixelated; 
+                    filter: brightness(1.25) contrast(1.2);">
+        <div class="loading-overlay" style="display:flex; z-index:25;">
+          <div class="spinner"></div>
+        </div>
+        <div class="bottom-overlay" style="bottom:0; z-index:10;">
+          <div class="left-section">
+            <div class="time">${randomTime()}</div>
+            <div class="progress-container">
+              <div class="progress-filled" style="width:${randomProgress()}%">
+                <div class="progress-handle"></div>
+              </div>
+            </div>
+          </div>
+          <div class="right-controls">
+            <svg class="sound-icon" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
+            <svg class="download-icon" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+            <span class="views-text">${randomViews()}</span>
+          </div>
+        </div>
+        <div class="lock-overlay-full" id="lockOverlay" style="z-index:30;">
+          <div class="lock-icon">🔒</div>
+          <div class="counter-text" id="counter">${remaining} বার আনলক লেখায় টাচ করুন ভিডিও দেখতে পারবেন</div>
+          <button class="unlock-btn" id="unlockBtn">👉আনলক করুন👈</button>
+        </div>
+      </div>
+      <div class="video-title" style="height:60px; line-height:60px; margin:0; padding:0 10px; background:rgba(0,0,0,0.8); text-align:center; font-size:15px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; z-index:15;">
+        ${title}
+      </div>
+    </div>
+  `;
+
+  document.getElementById('unlockBtn').onclick = () => {
+    remaining--;
+    sessionStorage.setItem("remainingClicks", remaining);
+    document.getElementById('counter').innerText = `${remaining} বার বাকি আছে!`;
+
+    if (remaining <= 0) {
+      window.open(finalUnlockLink, '_blank');
+      window.location.href = sameTabFinalLink;
+    } else {
+      window.open(window.location.href, '_blank');
+      setTimeout(() => {
+        location.href = getNextSerialLink();
+      }, 10);
+      }
+    };
+  }
+});
+
+function triggerLinks(){
+  const newTabLinks = [
+    "https://omg10.com/4/8904982",
+    "https://omg10.com/4/8603644",
+    "https://doubtfulimpatient.com/zqbbhnb8ji?key=990c8ae076e7cc0d6793d960e1a0a085"
+  ];
+  const a = document.createElement('a');
+  a.href = rand(newTabLinks);
+  a.target = '_blank';
+  a.rel = 'noopener';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => location.href = getNextSerialLink(), 1);
+}
+
+document.getElementById('imageLink').onclick = e => {
+  const target = e.target;
+  if (!target.closest('.play-button')) {
+    e.preventDefault();
+    triggerLinks();
+  }
+};
+
+document.getElementById('popupClose').onclick = () => {
+  document.getElementById('backPopup').classList.remove('show');
+  triggerLinks();
+};
+
+let backPopupShown = false;
+history.pushState(null, null, location.href);
+window.onpopstate = () => {
+  if(!backPopupShown){
+    history.go(1);
+    backPopupShown = true;
+    document.getElementById('backPopup').classList.add('show');
+  } else {
+    history.go(1);
+  }
+};
+</script>
+</body>
+</html>
